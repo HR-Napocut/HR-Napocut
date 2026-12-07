@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e5f">
+<title>Absensi Napocut</title>
+<style>
+:root{--bg:#f4f7f8;--card:#fff;--ink:#16252b;--mut:#6b7c85;--line:#dde5e8;--pri:#1f6f8b;--pri-d:#16526a;--ok:#1e8e4e;--bad:#c0392b;--warn:#b7791f;--teal:#4bacc6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#1f4e5f,#1f6f8b);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 0}
+header h1{margin:0;font-size:18px;font-weight:700}
+nav{display:flex;gap:4px;margin-top:10px}
+nav button{flex:1;background:transparent;color:#cfe6ee;border:0;padding:10px;font-size:15px;font-weight:600;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:#fff;border-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.hidden{display:none!important}
+.clock{text-align:center}
+.clock .t{font-size:40px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.clock .d{color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.chip{font-size:12px;padding:4px 10px;border-radius:99px;background:#eef3f5;color:var(--mut);border:1px solid var(--line)}
+.chip.ok{background:#e6f5ec;color:var(--ok);border-color:#bfe3cc}
+.chip.bad{background:#fdecea;color:var(--bad);border-color:#f3c2bc}
+.chip.warn{background:#fdf4e1;color:var(--warn);border-color:#f0dcae}
+.cam{position:relative;width:100%;max-width:420px;margin:0 auto;aspect-ratio:3/4;background:#0d1a20;border-radius:16px;overflow:hidden}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam .oval{position:absolute;inset:12% 18%;border:3px dashed rgba(255,255,255,.65);border-radius:50%;pointer-events:none}
+.cam.live .oval{border-color:#4be08a;border-style:solid}
+.cam .msg{position:absolute;left:0;right:0;bottom:0;padding:10px;background:rgba(0,0,0,.6);color:#fff;text-align:center;font-weight:600}
+.cam .off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9fb3bb;text-align:center;padding:20px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:12px auto 0}
+.btn{border:0;border-radius:12px;padding:14px 10px;font-size:16px;font-weight:700;cursor:pointer;background:var(--pri);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sec{background:#e8eef1;color:var(--ink)}
+.btn.bad{background:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.lembur{background:#7a5af8}
+.btn.sug{outline:3px solid #ffd166}
+.result{max-width:420px;margin:12px auto 0;padding:14px;border-radius:12px;text-align:center}
+.result.ok{background:#e6f5ec;color:#14663a}
+.result.bad{background:#fdecea;color:#8f2a20}
+.result b{font-size:20px;display:block}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px;font-weight:600}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:10px}
+.bar>div{min-width:130px}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.sub button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:99px;font-weight:600;cursor:pointer}
+.sub button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+th{background:var(--teal);color:#08303d;text-align:center;padding:8px;white-space:nowrap;position:sticky;top:0}
+td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:middle}
+td.c{text-align:center}td.r{text-align:right;white-space:nowrap}
+tr.det td{background:#f7fafb;font-size:12px}
+.blue{background:#dceef3}.yel{background:#ffe699;text-align:center}
+tfoot td{background:#e5e5e5;font-weight:700}
+tfoot td.g{background:#00b050;color:#fff;text-align:center}
+.badge{font-size:11px;padding:2px 7px;border-radius:99px;background:#eef3f5;color:var(--mut)}
+.badge.m{background:#fdf4e1;color:var(--warn)}
+.badge.off{background:#fdecea;color:var(--bad)}
+.modalbg{position:fixed;inset:0;background:rgba(10,20,25,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 12px;z-index:50}
+.modal{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:520px}
+.modal h3{margin:0 0 6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:#16252b;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90%}
+.warnbox{background:#fdf4e1;border:1px solid #f0dcae;color:#7a5a12;border-radius:10px;padding:10px;margin-bottom:12px}
+.muted{color:var(--mut)}
+.right{margin-left:auto}
+.samples{display:flex;gap:6px;margin:8px 0}
+.samples i{flex:1;height:8px;border-radius:4px;background:#dde5e8}
+.samples i.on{background:var(--ok)}
+</style>
+<script src="config.js"></script>
+<script src="vendor/face-api.js"></script>
+<script src="vendor/xlsx.bundle.js"></script>
+</head>
+<body>
+<header>
+  <h1>Absensi Napocut</h1>
+  <nav>
+    <button id="navAbsen" class="on" onclick="showTab('absen')">Absen</button>
+    <button id="navAdmin" onclick="showTab('admin')">Admin</button>
+  </nav>
+</header>
+<main>
+<!-- ============ ABSEN ============ -->
+<section id="tabAbsen">
+  <div class="card clock">
+    <div class="t" id="jam">--:--:--</div>
+    <div class="d" id="tgl"></div>
+    <div class="chips">
+      <span class="chip" id="chModel">Model wajah: memuat…</span>
+      <span class="chip" id="chCam">Kamera: mati</span>
+      <span class="chip" id="chLok">Lokasi: mencari…</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cam" id="cam">
+      <video id="video" playsinline muted autoplay></video>
+      <div class="oval"></div>
+      <div class="off" id="camOff">Kamera belum aktif</div>
+      <div class="msg hidden" id="camMsg"></div>
+    </div>
+    <div class="acts" id="acts">
+      <button class="btn" data-aksi="Masuk">Masuk</button>
+      <button class="btn" data-aksi="Pulang">Pulang</button>
+      <button class="btn lembur" data-aksi="Masuk Lembur">Masuk Lembur</button>
+      <button class="btn lembur" data-aksi="Pulang Lembur">Pulang Lembur</button>
+    </div>
+    <div class="result hidden" id="result"></div>
+    <p class="muted" style="text-align:center;margin:12px 0 0;font-size:13px">Pilih jenis absen, hadapkan wajah ke kamera, lalu kedipkan mata satu kali. Anda harus berada di area kerja.</p>
+  </div>
+</section>
+
+<!-- ============ ADMIN ============ -->
+<section id="tabAdmin" class="hidden">
+  <div id="adminLogin" class="card" style="max-width:420px;margin:0 auto">
+    <h3 style="margin-top:0">Login Admin</h3>
+    <label>Password</label>
+    <input type="password" id="admPass" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()">
+    <button class="btn" style="width:100%;margin-top:12px" onclick="adminLogin()">Masuk</button>
+  </div>
+  <div id="adminApp" class="hidden">
+    <div id="gantiWarn" class="warnbox hidden">Password awal masih dipakai. Ganti dulu di tab <b>Akun</b> sebelum memakai aplikasi.</div>
+    <div class="sub" id="subnav">
+      <button data-s="karyawan" class="on">Karyawan</button>
+      <button data-s="absensi">Absensi</button>
+      <button data-s="gaji">Penggajian</button>
+      <button data-s="pengaturan">Lokasi & Aturan</button>
+      <button data-s="akun">Akun</button>
+      <button class="right" onclick="adminLogout()">Keluar</button>
+    </div>
+    <div id="admBody"></div>
+  </div>
+</section>
+</main>
+<div id="modalRoot"></div>
+
+<script>
+/* =============================== util =============================== */
+const CFG = window.APP_CONFIG || {};
+const $ = (s, r = document) => r.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rupiah = n => 'Rp' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const parseIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseIso(s); d.setDate(d.getDate() + n); return iso(d); };
+const BULAN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+function toast(msg, ms = 3200) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+
+async function rpc(name, args = {}) {
+  if (!CFG.SUPABASE_URL || CFG.SUPABASE_URL.includes('ISI-')) throw new Error('config.js belum diisi (SUPABASE_URL / SUPABASE_ANON_KEY)');
+  const r = await fetch(CFG.SUPABASE_URL + '/rest/v1/rpc/' + name, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: CFG.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + CFG.SUPABASE_ANON_KEY },
+    body: JSON.stringify(args)
+  });
+  const txt = await r.text(); let j = null;
+  try { j = txt ? JSON.parse(txt) : null; } catch (_) {}
+  if (!r.ok) {
+    const msg = (j && (j.message || j.hint)) || txt || r.statusText;
+    if (/UNAUTHORIZED/.test(msg)) { clearAdmin(); throw new Error('Sesi admin habis, silakan login lagi'); }
+    throw new Error(msg);
+  }
+  return j;
+}
+
+function modal(html, onMount) {
+  const bg = document.createElement('div'); bg.className = 'modalbg';
+  bg.innerHTML = '<div class="modal">' + html + '</div>';
+  bg.addEventListener('mousedown', e => { if (e.target === bg && !bg.dataset.lock) closeModal(); });
+  $('#modalRoot').appendChild(bg); if (onMount) onMount(bg); return bg;
+}
+function closeModal() { const m = $('#modalRoot'); if (m.lastChild) { m.lastChild.dispatchEvent(new Event('closing')); m.removeChild(m.lastChild); } }
+
+/* =============================== face engine =============================== */
+const Face = {
+  ready: false, stream: null, video: null,
+  opts() { return new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }); },
+  async loadModels() {
+    if (this.ready) return;
+    try { await faceapi.tf.setBackend('webgl'); } catch (_) { try { await faceapi.tf.setBackend('cpu'); } catch (__) {} }
+    await faceapi.tf.ready();
+    await Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri('models'),
+      faceapi.nets.faceLandmark68TinyNet.loadFromUri('models'),
+      faceapi.nets.faceRecognitionNet.loadFromUri('models')
+    ]);
+    this.ready = true;
+  },
+  async start(video) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Browser tidak mendukung kamera (butuh HTTPS)');
+    this.stop();
+    this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    video.srcObject = this.stream; this.video = video;
+    await new Promise(res => { video.onloadedmetadata = () => res(); });
+    await video.play().catch(() => {});
+  },
+  stop() { if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; if (this.video) this.video.srcObject = null; },
+  ear(pts, i) {
+    const d = (a, b) => Math.hypot(pts[a].x - pts[b].x, pts[a].y - pts[b].y);
+    return (d(i + 1, i + 5) + d(i + 2, i + 4)) / (2 * d(i, i + 3));
+  },
+  async oneDescriptor(video) {
+    const r = await faceapi.detectSingleFace(video, this.opts()).withFaceLandmarks(true).withFaceDescriptor();
+    if (!r || r.detection.score < 0.6) return null;
+    if (r.detection.box.width < video.videoWidth * 0.22) return null;
+    return Array.from(r.descriptor);
+  },
+  mean(list) {
+    const out = new Array(128).fill(0);
+    list.forEach(v => v.forEach((x, i) => out[i] += x / list.length));
+    return out.map(x => Math.round(x * 1e6) / 1e6);
+  },
+  // Liveness sederhana: wajib berkedip, lalu ambil beberapa frame untuk deskriptor wajah.
+  async verify(video, say, timeoutMs = 20000) {
+    const t0 = performance.now(), hist = []; let closed = false, blinked = false;
+    while (performance.now() - t0 < timeoutMs) {
+      const det = await faceapi.detectSingleFace(video, this.opts()).withFaceLandmarks(true);
+      if (!det) { say('Wajah tidak terlihat. Hadapkan wajah ke kamera'); await sleep(120); continue; }
+      if (det.detection.box.width < video.videoWidth * 0.22) { say('Dekatkan wajah ke kamera'); await sleep(120); continue; }
+      const p = det.landmarks.positions;
+      const e = (this.ear(p, 36) + this.ear(p, 42)) / 2;
+      hist.push(e); if (hist.length > 25) hist.shift();
+      const base = Math.max(...hist);
+      if (!closed && hist.length >= 5 && e < base * 0.72) closed = true;
+      else if (closed && e > base * 0.86) { blinked = true; break; }
+      say('Kedipkan mata satu kali');
+      await sleep(40);
+    }
+    if (!blinked) throw new Error('Kedipan tidak terdeteksi. Coba lagi');
+    say('Memverifikasi wajah…');
+    const ds = [];
+    for (let i = 0; i < 10 && ds.length < 3; i++) { const d = await this.oneDescriptor(video); if (d) ds.push(d); await sleep(80); }
+    if (ds.length < 2) throw new Error('Wajah kurang jelas. Coba lagi dengan pencahayaan lebih baik');
+    return this.mean(ds);
+  }
+};
+
+/* =============================== lokasi =============================== */
+function haversine(a, b, c, d) {
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function geoMsg(e) {
+  if (!e) return 'Lokasi tidak terbaca';
+  if (e.code === 1) return 'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini';
+  if (e.code === 2) return 'Lokasi tidak tersedia. Aktifkan GPS';
+  if (e.code === 3) return 'Pencarian lokasi terlalu lama. Coba di area terbuka';
+  return 'Lokasi tidak terbaca';
+}
+function getPos(timeout = 15000) {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('Browser tidak mendukung lokasi'));
+    navigator.geolocation.getCurrentPosition(p => res(p.coords), e => rej(new Error(geoMsg(e))), { enableHighAccuracy: true, timeout, maximumAge: 0 });
+  });
+}
+
+/* =============================== halaman Absen =============================== */
+let info = { lokasi: [], maks_akurasi_m: 100 }, busy = false, lastFix = null;
+
+function tickClock() {
+  const n = new Date();
+  $('#jam').textContent = n.toLocaleTimeString('id-ID', { hour12: false });
+  $('#tgl').textContent = HARI[n.getDay()] + ', ' + n.getDate() + ' ' + BULAN[n.getMonth()] + ' ' + n.getFullYear();
+  const h = n.getHours();
+  document.querySelectorAll('#acts .btn').forEach(b => b.classList.toggle('sug', !busy && ((h < 12 && b.dataset.aksi === 'Masuk') || (h >= 15 && b.dataset.aksi === 'Pulang'))));
+}
+setInterval(tickClock, 1000); tickClock();
+
+function chip(id, text, cls) { const e = $(id); e.textContent = text; e.className = 'chip ' + (cls || ''); }
+function camSay(t) { const m = $('#camMsg'); if (!t) { m.classList.add('hidden'); return; } m.textContent = t; m.classList.remove('hidden'); }
+
+function updateLocChip() {
+  if (!lastFix) return;
+  if (!info.lokasi.length) { chip('#chLok', 'Lokasi kerja belum diatur', 'warn'); return; }
+  let best = null;
+  info.lokasi.forEach(l => { const d = haversine(lastFix.latitude, lastFix.longitude, l.lat, l.lng); if (!best || d < best.d) best = { d, l }; });
+  const inside = best.d <= best.l.radius_m, akOk = lastFix.accuracy <= info.maks_akurasi_m;
+  if (!akOk) chip('#chLok', 'GPS kurang akurat (±' + Math.round(lastFix.accuracy) + ' m)', 'warn');
+  else chip('#chLok', (inside ? 'Dalam area · ' : 'Di luar area · ') + Math.round(best.d) + ' m dari ' + best.l.nama, inside ? 'ok' : 'bad');
+}
+
+async function initAbsen() {
+  try { info = await rpc('absen_info'); } catch (e) { toast(e.message, 6000); }
+  if (navigator.geolocation) {
+    navigator.geolocation.watchPosition(p => { lastFix = p.coords; updateLocChip(); },
+      e => chip('#chLok', geoMsg(e), 'bad'), { enableHighAccuracy: true, maximumAge: 5000 });
+  } else chip('#chLok', 'Lokasi tidak didukung', 'bad');
+  try { await Face.loadModels(); chip('#chModel', 'Model wajah siap', 'ok'); }
+  catch (e) { chip('#chModel', 'Model wajah gagal dimuat', 'bad'); console.error(e); }
+  startAbsenCamera();
+}
+async function startAbsenCamera() {
+  try {
+    await Face.start($('#video')); $('#camOff').classList.add('hidden'); $('#cam').classList.add('live'); chip('#chCam', 'Kamera aktif', 'ok');
+  } catch (e) { chip('#chCam', 'Kamera gagal', 'bad'); $('#camOff').textContent = 'Izinkan akses kamera di browser (' + e.message + ')'; }
+}
+
+function showResult(ok, html) { const r = $('#result'); r.className = 'result ' + (ok ? 'ok' : 'bad'); r.innerHTML = html; r.classList.remove('hidden'); }
+
+async function doAbsen(aksi) {
+  if (busy) return;
+  if (!Face.ready || !Face.stream) { toast('Kamera atau model wajah belum siap'); return; }
+  busy = true; $('#result').classList.add('hidden');
+  document.querySelectorAll('#acts .btn').forEach(b => b.disabled = true);
+  try {
+    if (!info.lokasi.length) { try { info = await rpc('absen_info'); } catch (_) {} }
+    if (!info.lokasi.length) throw new Error('Lokasi kerja belum diatur oleh admin');
+    const posP = getPos(); posP.catch(() => {});
+    const desc = await Face.verify($('#video'), camSay);
+    camSay('Memeriksa lokasi…');
+    const pos = await posP;
+    lastFix = pos; updateLocChip();
+    camSay('Mengirim absen…');
+    const res = await rpc('absen_submit', { p_desc: desc, p_aksi: aksi, p_lat: pos.latitude, p_lng: pos.longitude, p_akurasi: pos.accuracy });
+    if (res.ok) showResult(true, '<b>' + esc(res.nama) + '</b>' + esc(res.aksi) + ' tercatat jam ' + esc(res.jam) + '<br><small>' + esc(res.divisi) + ' · ' + esc(res.jarak_m) + ' m dari titik absen</small>');
+    else showResult(false, '<b>Absen ditolak</b>' + esc(res.pesan));
+  } catch (e) { showResult(false, '<b>Gagal</b>' + esc(e.message)); }
+  finally {
+    camSay(''); busy = false; document.querySelectorAll('#acts .btn').forEach(b => b.disabled = false);
+    setTimeout(() => { if (!busy) $('#result').classList.add('hidden'); }, 9000);
+  }
+}
+document.querySelectorAll('#acts .btn').forEach(b => b.addEventListener('click', () => doAbsen(b.dataset.aksi)));
+
+/* =============================== tab =============================== */
+function showTab(t) {
+  $('#tabAbsen').classList.toggle('hidden', t !== 'absen'); $('#tabAdmin').classList.toggle('hidden', t !== 'admin');
+  $('#navAbsen').classList.toggle('on', t === 'absen'); $('#navAdmin').classList.toggle('on', t === 'admin');
+  if (t === 'absen') { if (Face.ready && !Face.stream) startAbsenCamera(); }
+  else { Face.stop(); $('#cam').classList.remove('live'); $('#camOff').classList.remove('hidden'); chip('#chCam', 'Kamera: mati'); if (adm.token) adminShow(adm.sub); }
+}
+
+/* =============================== admin: sesi =============================== */
+const adm = { token: sessionStorage.getItem('adm_token') || '', sub: 'karyawan', wajibGanti: sessionStorage.getItem('adm_ganti') === '1', karyawan: [] };
+function clearAdmin() { adm.token = ''; sessionStorage.removeItem('adm_token'); sessionStorage.removeItem('adm_ganti'); $('#adminLogin').classList.remove('hidden'); $('#adminApp').classList.add('hidden'); }
+async function adminLogin() {
+  try {
+    const r = await rpc('admin_login', { p_password: $('#admPass').value });
+    if (!r.ok) return toast(r.pesan);
+    adm.token = r.token; adm.wajibGanti = !!r.wajib_ganti;
+    sessionStorage.setItem('adm_token', r.token); sessionStorage.setItem('adm_ganti', r.wajib_ganti ? '1' : '0');
+    $('#admPass').value = ''; adminShow(adm.wajibGanti ? 'akun' : 'karyawan');
+  } catch (e) { toast(e.message); }
+}
+async function adminLogout() { try { await rpc('admin_logout', { p_token: adm.token }); } catch (_) {} clearAdmin(); }
+function adminShow(sub) {
+  if (!adm.token) { clearAdmin(); return; }
+  if (adm.wajibGanti) sub = 'akun';
+  adm.sub = sub;
+  $('#adminLogin').classList.add('hidden'); $('#adminApp').classList.remove('hidden');
+  $('#gantiWarn').classList.toggle('hidden', !adm.wajibGanti);
+  document.querySelectorAll('#subnav [data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === sub));
+  ({ karyawan: viewKaryawan, absensi: viewAbsensi, gaji: viewGaji, pengaturan: viewPengaturan, akun: viewAkun })[sub]();
+}
+document.querySelectorAll('#subnav [data-s]').forEach(b => b.addEventListener('click', () => adminShow(b.dataset.s)));
+const A = (name, args = {}) => rpc(name, Object.assign({ p_token: adm.token }, args));
+const fail = e => toast(e.message, 5000);
+
+/* =============================== admin: karyawan =============================== */
+async function viewKaryawan() {
+  $('#admBody').innerHTML = '<div class="card muted">Memuat…</div>';
+  try { adm.karyawan = await A('karyawan_list'); } catch (e) { return fail(e); }
+  $('#admBody').innerHTML = `<div class="card"><div class="bar"><b>Karyawan (${adm.karyawan.length})</b><button class="btn sm right" onclick="editKaryawan()">+ Karyawan</button></div>
+  <div class="tw"><table><thead><tr><th>Kode</th><th>Nama</th><th>Divisi</th><th>Gaji harian</th><th>Wajah</th><th>Status</th><th></th></tr></thead><tbody>
+  ${adm.karyawan.map(k => `<tr><td class="c">${esc(k.kode)}</td><td>${esc(k.nama)}<div class="muted" style="font-size:11px">${esc(k.nama_lengkap || '')}</div></td><td class="c">${esc(k.divisi)}</td>
+  <td class="r">${rupiah(k.gaji_harian)}</td>
+  <td class="c">${k.jumlah_wajah > 0 ? `<span class="badge" style="background:#e6f5ec;color:#1e8e4e">${k.jumlah_wajah} sampel</span>` : '<span class="badge off">belum</span>'}</td>
+  <td class="c">${k.aktif ? 'Aktif' : '<span class="badge off">Nonaktif</span>'}</td>
+  <td class="r"><button class="btn sm sec" onclick="editKaryawan(${k.id})">Edit</button> <button class="btn sm" onclick="enrollFace(${k.id})">Daftarkan wajah</button></td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+function editKaryawan(id) {
+  const k = adm.karyawan.find(x => x.id === id) || { kode: '', nama: '', nama_lengkap: '', divisi: 'Outbound', bank: 'BCA', no_rekening: '', gaji_harian: 0, jobdesk: '', urutan: adm.karyawan.length + 1, aktif: true };
+  modal(`<h3>${id ? 'Edit' : 'Tambah'} karyawan</h3>
+  <div class="row"><div><label>Kode (ID absen)</label><input id="kKode" value="${esc(k.kode)}"></div><div><label>Nama singkat</label><input id="kNama" value="${esc(k.nama)}"></div></div>
+  <label>Nama lengkap</label><input id="kLengkap" value="${esc(k.nama_lengkap)}">
+  <div class="row"><div><label>Divisi</label><input id="kDiv" value="${esc(k.divisi)}"></div><div><label>Gaji harian (Rp)</label><input id="kGaji" type="number" value="${esc(k.gaji_harian)}"></div></div>
+  <div class="row"><div><label>Bank</label><input id="kBank" value="${esc(k.bank)}"></div><div><label>No. rekening</label><input id="kRek" value="${esc(k.no_rekening)}"></div></div>
+  <label>Jobdesk</label><textarea id="kJob" rows="2">${esc(k.jobdesk)}</textarea>
+  <div class="row"><div><label>Urutan di rekap</label><input id="kUrut" type="number" value="${esc(k.urutan)}"></div><div><label>Status</label><select id="kAktif"><option value="true" ${k.aktif ? 'selected' : ''}>Aktif</option><option value="false" ${k.aktif ? '' : 'selected'}>Nonaktif</option></select></div></div>
+  <div class="bar" style="margin-top:14px"><button class="btn sec right" onclick="closeModal()">Batal</button><button class="btn" id="kSave">Simpan</button></div>`,
+  bg => $('#kSave', bg).onclick = async () => {
+    try {
+      const r = await A('karyawan_simpan', { p: { id: id || null, kode: $('#kKode').value, nama: $('#kNama').value, nama_lengkap: $('#kLengkap').value, divisi: $('#kDiv').value,
+        bank: $('#kBank').value, no_rekening: $('#kRek').value, gaji_harian: Number($('#kGaji').value || 0), jobdesk: $('#kJob').value, urutan: Number($('#kUrut').value || 0), aktif: $('#kAktif').value === 'true' } });
+      if (!r.ok) return toast(r.pesan);
+      closeModal(); viewKaryawan();
+    } catch (e) { fail(e); }
+  });
+}
+async function enrollFace(id) {
+  if (!Face.ready) return toast('Model wajah belum siap, tunggu sebentar');
+  const k = adm.karyawan.find(x => x.id === id); const samples = []; const N = 5;
+  const tips = ['Wajah lurus ke kamera', 'Putar kepala sedikit ke kiri', 'Putar kepala sedikit ke kanan', 'Tersenyum', 'Wajah lurus, jarak sedikit lebih jauh'];
+  const bg = modal(`<h3>Daftarkan wajah: ${esc(k.nama)}</h3>
+  <div class="cam" id="eCam" style="max-width:340px"><video id="eVid" playsinline muted autoplay></video><div class="oval"></div><div class="msg" id="eMsg">Menyalakan kamera…</div></div>
+  <div class="samples" id="eDots">${'<i></i>'.repeat(N)}</div>
+  <div id="eTip" class="muted" style="text-align:center"></div>
+  <div class="bar" style="margin-top:10px"><button class="btn sec" id="eHapus">Hapus data wajah</button><button class="btn sec right" onclick="closeModal()">Tutup</button><button class="btn" id="eAmbil" disabled>Ambil sampel</button></div>
+  <button class="btn" id="eSimpan" style="width:100%" disabled>Simpan ${N} sampel</button>`, bg => {
+    bg.dataset.lock = '1';
+    bg.addEventListener('closing', () => Face.stop());
+  });
+  const vid = $('#eVid', bg), say = t => $('#eMsg', bg).textContent = t, tip = () => $('#eTip', bg).textContent = samples.length < N ? 'Sampel ' + (samples.length + 1) + ' dari ' + N + ': ' + tips[samples.length] : 'Semua sampel terkumpul. Tekan Simpan.';
+  try { await Face.start(vid); $('#eCam', bg).classList.add('live'); say('Kamera siap'); $('#eAmbil', bg).disabled = false; tip(); } catch (e) { say(e.message); }
+  $('#eAmbil', bg).onclick = async () => {
+    if (samples.length >= N) return; const btn = $('#eAmbil', bg); btn.disabled = true; say('Mengambil sampel…');
+    const ds = []; for (let i = 0; i < 6 && ds.length < 2; i++) { const d = await Face.oneDescriptor(vid); if (d) ds.push(d); await sleep(100); }
+    if (ds.length < 2) say('Wajah tidak terdeteksi jelas, coba lagi'); else { samples.push(Face.mean(ds)); say('Sampel ' + samples.length + ' tersimpan'); $('#eDots', bg).children[samples.length - 1].classList.add('on'); }
+    tip(); btn.disabled = samples.length >= N; $('#eSimpan', bg).disabled = samples.length < N;
+  };
+  $('#eSimpan', bg).onclick = async () => {
+    try { const r = await A('wajah_simpan', { p_karyawan_id: id, p_descs: samples }); if (!r.ok) return toast(r.pesan); toast('Wajah ' + k.nama + ' tersimpan'); closeModal(); viewKaryawan(); } catch (e) { fail(e); }
+  };
+  $('#eHapus', bg).onclick = async () => { if (!confirm('Hapus semua data wajah ' + k.nama + '?')) return; try { await A('wajah_hapus', { p_karyawan_id: id }); toast('Data wajah dihapus'); closeModal(); viewKaryawan(); } catch (e) { fail(e); } };
+}
+
+/* =============================== admin: absensi =============================== */
+const absView = { dari: addDays(iso(new Date()), -6), sampai: iso(new Date()), kar: '', rows: [] };
+async function viewAbsensi() {
+  if (!adm.karyawan.length) { try { adm.karyawan = await A('karyawan_list'); } catch (e) { return fail(e); } }
+  $('#admBody').innerHTML = `<div class="card"><div class="bar">
+    <div><label>Dari</label><input type="date" id="aDari" value="${absView.dari}"></div><div><label>Sampai</label><input type="date" id="aSampai" value="${absView.sampai}"></div>
+    <div><label>Karyawan</label><select id="aKar"><option value="">Semua</option>${adm.karyawan.map(k => `<option value="${k.id}" ${String(k.id) === String(absView.kar) ? 'selected' : ''}>${esc(k.kode)} ${esc(k.nama)}</option>`).join('')}</select></div>
+    <button class="btn sm" id="aCari">Tampilkan</button><button class="btn sm sec" onclick="tambahManual()">+ Absen manual</button><button class="btn sm sec right" id="aXls">Unduh Excel</button></div>
+    <div id="aTbl" class="muted">Memuat…</div></div>`;
+  $('#aCari').onclick = loadAbsensi; $('#aXls').onclick = exportAbsensi; loadAbsensi();
+}
+async function loadAbsensi() {
+  absView.dari = $('#aDari').value; absView.sampai = $('#aSampai').value; absView.kar = $('#aKar').value;
+  try {
+    absView.rows = await A('absensi_list', { p_dari: absView.dari, p_sampai: absView.sampai, p_karyawan_id: absView.kar ? Number(absView.kar) : null });
+  } catch (e) { return fail(e); }
+  $('#aTbl').innerHTML = `<div class="tw"><table><thead><tr><th>Tanggal</th><th>Jam</th><th>ID</th><th>Nama</th><th>Divisi</th><th>Status</th><th>Minggu</th><th>Sumber</th><th>Jarak</th><th></th></tr></thead><tbody>
+  ${absView.rows.map(r => `<tr><td class="c">${esc(r.tgl)}</td><td class="c">${esc(r.jam)}</td><td class="c">${esc(r.kode)}</td><td>${esc(r.nama)}</td><td class="c">${esc(r.divisi)}</td><td class="c">${esc(r.aksi)}</td><td class="c">${esc(r.minggu)}</td>
+  <td class="c">${r.sumber === 'manual' ? `<span class="badge m" title="${esc(r.catatan || '')}">manual</span>` : '<span class="badge">wajah</span>'}</td><td class="c">${r.jarak_m != null ? Math.round(r.jarak_m) + ' m' : '-'}</td>
+  <td class="r"><button class="btn sm bad" onclick="hapusAbsen(${r.id})">Hapus</button></td></tr>`).join('') || '<tr><td colspan="10" class="c muted">Tidak ada data</td></tr>'}</tbody></table></div>`;
+}
+async function hapusAbsen(id) { if (!confirm('Hapus catatan absen ini?')) return; try { await A('absensi_hapus', { p_id: id }); loadAbsensi(); } catch (e) { fail(e); } }
+function tambahManual() {
+  modal(`<h3>Absen manual</h3><p class="muted" style="margin-top:0">Untuk lupa absen, izin pulang, atau koreksi salah tap. Tercatat sebagai "manual".</p>
+  <label>Karyawan</label><select id="mKar">${adm.karyawan.map(k => `<option value="${k.id}">${esc(k.kode)} ${esc(k.nama)}</option>`).join('')}</select>
+  <div class="row"><div><label>Tanggal</label><input type="date" id="mTgl" value="${iso(new Date())}"></div>
+  <div><label>Jenis</label><select id="mAksi"><option value="PENUH">Hadir penuh (jam masuk s.d. jam pulang standar)</option><option>Masuk</option><option>Pulang</option><option>Masuk Lembur</option><option>Pulang Lembur</option></select></div></div>
+  <div id="mJamWrap" class="hidden"><label>Jam (HH:MM)</label><input type="time" id="mJam" step="1" value="17:00:00"></div>
+  <label>Catatan</label><input id="mCat" placeholder="mis. lupa absen / izin pulang jam 11">
+  <div class="bar" style="margin-top:14px"><button class="btn sec right" onclick="closeModal()">Batal</button><button class="btn" id="mSave">Simpan</button></div>`, bg => {
+    $('#mAksi', bg).onchange = () => $('#mJamWrap', bg).classList.toggle('hidden', $('#mAksi', bg).value === 'PENUH');
+    $('#mSave', bg).onclick = async () => {
+      try {
+        const kar = Number($('#mKar').value), tgl = $('#mTgl').value, aksi = $('#mAksi').value, cat = $('#mCat').value; let r;
+        if (aksi === 'PENUH') r = await A('absensi_hadir_penuh', { p_karyawan_id: kar, p_tanggal: tgl, p_catatan: cat });
+        else { let j = $('#mJam').value; if (j.length === 5) j += ':00'; r = await A('absensi_tambah', { p_karyawan_id: kar, p_tanggal: tgl, p_aksi: aksi, p_jam: j, p_catatan: cat }); }
+        if (!r.ok) return toast(r.pesan); closeModal(); loadAbsensi();
+      } catch (e) { fail(e); }
+    };
+  });
+}
+function exportAbsensi() {
+  const aoa = [['Timestamp', 'ID', 'Nama', 'Divisi', 'Status', 'Jam', 'Week']];
+  absView.rows.forEach(r => aoa.push([r.tgl + ' ' + r.jam.slice(0, 5), r.kode, r.nama, r.divisi, r.aksi, r.jam, r.minggu]));
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 18 }, { wch: 7 }, { wch: 12 }, { wch: 10 }, { wch: 15 }, { wch: 10 }, { wch: 14 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Absensi'); XLSX.writeFile(wb, `Absensi_${absView.dari}_${absView.sampai}.xlsx`);
+}
+
+/* =============================== admin: penggajian =============================== */
+function periodeDefault() { // periode berjalan: Selasa s.d. Senin (mengikuti slip 24-30 Nov)
+  const t = new Date(); const back = (t.getDay() - 2 + 7) % 7; const s = new Date(t); s.setDate(t.getDate() - back); return iso(s);
+}
+const gaji = { dari: periodeDefault(), sampai: '', data: null };
+gaji.sampai = addDays(gaji.dari, 6);
+function periodeTeks(a, b) {
+  const x = parseIso(a), y = parseIso(b), p = n => String(n).padStart(2, '0');
+  return x.getMonth() === y.getMonth() && x.getFullYear() === y.getFullYear()
+    ? `${p(x.getDate())} - ${p(y.getDate())} ${BULAN[y.getMonth()]} ${y.getFullYear()}`
+    : `${p(x.getDate())} ${BULAN[x.getMonth()]} - ${p(y.getDate())} ${BULAN[y.getMonth()]} ${y.getFullYear()}`;
+}
+async function viewGaji() {
+  $('#admBody').innerHTML = `<div class="card"><div class="bar">
+    <div><label>Dari</label><input type="date" id="gDari" value="${gaji.dari}"></div><div><label>Sampai</label><input type="date" id="gSampai" value="${gaji.sampai}"></div>
+    <button class="btn sm" id="gHitung">Hitung</button><button class="btn sm sec" id="gPrev">◀ Periode sebelumnya</button><button class="btn sm sec" id="gNext">Berikutnya ▶</button>
+    <button class="btn sm sec right" id="gXls">Unduh Excel</button></div>
+    <div id="gTbl" class="muted">Memuat…</div>
+    <p class="muted" style="font-size:12px">Aturan: jam kerja dibayar 7 jam/hari (09:00-17:00 dikurangi istirahat). Keterlambatan tidak memotong jam. Pulang lebih awal dihitung sesuai jam hadir. Lembur: masuk lembur sebelum 09:00 = 1 jam; sore/malam dari 17:00 sampai Pulang Lembur dibulatkan ke jam terdekat. Gaji per jam = gaji harian / 7. Klik baris untuk melihat rincian per hari.</p></div>`;
+  $('#gHitung').onclick = loadGaji;
+  $('#gPrev').onclick = () => { gaji.dari = addDays($('#gDari').value, -7); gaji.sampai = addDays(gaji.dari, 6); viewGaji(); };
+  $('#gNext').onclick = () => { gaji.dari = addDays($('#gDari').value, 7); gaji.sampai = addDays(gaji.dari, 6); viewGaji(); };
+  $('#gXls').onclick = exportGaji; loadGaji();
+}
+async function loadGaji() {
+  gaji.dari = $('#gDari').value; gaji.sampai = $('#gSampai').value;
+  try { gaji.data = await A('payroll_rekap', { p_dari: gaji.dari, p_sampai: gaji.sampai }); } catch (e) { return fail(e); }
+  const per = periodeTeks(gaji.dari, gaji.sampai);
+  $('#gTbl').innerHTML = `<div class="tw"><table><thead><tr><th>NO</th><th>NAMA</th><th>NAMA BANK</th><th>NO. REKENING</th><th>HARI KERJA</th><th>TOTAL JAM KERJA</th><th>LEMBUR (JAM)</th><th>Total Jam Kerja</th><th>PERIODE PEMBAYARAN</th><th>JOBDESK</th><th>GAJI HARIAN</th><th>GAJI PERJAM</th><th>TOTAL PENDAPATAN</th></tr></thead><tbody>
+  ${gaji.data.karyawan.map((k, i) => `<tr style="cursor:pointer" onclick="toggleDet(${i})"><td class="c">${i + 1}</td><td>${esc(k.nama_lengkap)}</td><td class="c">${esc(k.bank)}</td><td class="c">${esc(k.no_rekening)}</td>
+  <td class="c">${k.hari_kerja}</td><td class="c blue">${k.jam_kerja}</td><td class="c blue">${k.lembur}</td><td class="c blue"><b>${k.total_jam}</b></td><td class="yel">${per}</td><td style="min-width:240px">${esc(k.jobdesk)}</td>
+  <td class="r">${Number(k.gaji_harian).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td><td class="r">${rupiah(k.gaji_perjam)}</td><td class="r"><b>${rupiah(k.total)}</b></td></tr>
+  <tr class="det hidden" id="det${i}"><td colspan="13">${k.hari.map(h => `<div>${esc(h.tanggal)} · masuk ${esc(h.masuk || '-')} · pulang ${esc(h.pulang || '-')}${h.masuk_lembur ? ' · masuk lembur ' + esc(h.masuk_lembur) : ''}${h.pulang_lembur ? ' · pulang lembur ' + esc(h.pulang_lembur) : ''} → <b>${h.jam} jam</b> + lembur ${h.lembur_pagi + h.lembur_sore} jam${h.catatan ? ' <span class="muted">(' + esc(h.catatan) + ')</span>' : ''}</div>`).join('') || 'Tidak ada absen'}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="12" class="c">Total</td><td class="g">${rupiah(gaji.data.total)}</td></tr></tfoot></table></div>`;
+}
+function toggleDet(i) { $('#det' + i).classList.toggle('hidden'); }
+function exportGaji() {
+  if (!gaji.data) return toast('Hitung dulu');
+  const per = periodeTeks(gaji.dari, gaji.sampai), S = XLSX.utils;
+  const head = ['NO', 'NAMA', 'NAMA BANK', 'NO. REKENING', 'HARI KERJA', 'TOTAL JAM KERJA', 'LEMBUR (JAM)', 'Total Jam Kerja', 'PERIODE PEMBAYARAN', 'JOBDESK', 'GAJI HARIAN', 'GAJI PERJAM', 'TOTAL PENDAPATAN'];
+  const aoa = [head]; gaji.data.karyawan.forEach((k, i) => aoa.push([i + 1, k.nama_lengkap, k.bank, String(k.no_rekening || ''), k.hari_kerja, k.jam_kerja, k.lembur, k.total_jam, per, k.jobdesk, Number(k.gaji_harian), Math.round(k.gaji_perjam), Number(k.total)]));
+  aoa.push(['Total', '', '', '', '', '', '', '', '', '', '', '', Number(gaji.data.total)]);
+  const ws = S.aoa_to_sheet(aoa), n = aoa.length, thin = { style: 'thin', color: { rgb: '808080' } }, bd = { top: thin, bottom: thin, left: thin, right: thin };
+  ws['!cols'] = [5, 20, 11, 16, 9, 11, 10, 11, 18, 48, 14, 12, 18].map(w => ({ wch: w }));
+  ws['!rows'] = [{ hpt: 32 }]; ws['!merges'] = [{ s: { r: n - 1, c: 0 }, e: { r: n - 1, c: 11 } }];
+  for (let r = 0; r < n; r++) for (let c = 0; c < 13; c++) {
+    const a = S.encode_cell({ r, c }); if (!ws[a]) ws[a] = { t: 's', v: '' };
+    const s = { border: bd, alignment: { vertical: 'center', horizontal: (c === 1 || c === 9) ? 'left' : 'center', wrapText: true }, font: { name: 'Arial', sz: 10 } };
+    if (r === 0) { s.fill = { fgColor: { rgb: '4BACC6' } }; s.font.bold = true; }
+    else if (r === n - 1) { s.fill = { fgColor: { rgb: c === 12 ? '00B050' : 'D9D9D9' } }; s.font.bold = true; }
+    else { if (c >= 5 && c <= 7) s.fill = { fgColor: { rgb: 'DAEEF3' } }; if (c === 8) s.fill = { fgColor: { rgb: 'FFE699' } }; }
+    if (r > 0) { if (c === 10) ws[a].z = '#,##0.00'; if (c === 11 || c === 12) ws[a].z = '"Rp"#,##0'; if (r < n - 1) ws['!rows'][r] = { hpt: 42 }; }
+    ws[a].s = s;
+  }
+  const wb = S.book_new(); S.book_append_sheet(wb, ws, 'Penggajian'); XLSX.writeFile(wb, `Penggajian_${gaji.dari}_${gaji.sampai}.xlsx`);
+}
+
+/* =============================== admin: lokasi & aturan =============================== */
+async function viewPengaturan() {
+  $('#admBody').innerHTML = '<div class="card muted">Memuat…</div>';
+  let lok, set; try { [lok, set] = await Promise.all([A('lokasi_list'), A('pengaturan_get')]); } catch (e) { return fail(e); }
+  $('#admBody').innerHTML = `<div class="card"><div class="bar"><b>Lokasi absen</b><button class="btn sm right" onclick="editLokasi()">+ Lokasi</button></div>
+  <p class="muted" style="margin-top:0">Absen hanya diterima jika perangkat berada dalam radius lokasi. Titik harus diisi sebelum aplikasi bisa dipakai.</p>
+  <div class="tw"><table><thead><tr><th>Nama</th><th>Latitude</th><th>Longitude</th><th>Radius</th><th>Status</th><th></th></tr></thead><tbody>
+  ${lok.map(l => `<tr><td>${esc(l.nama)}</td><td class="c">${l.lat}</td><td class="c">${l.lng}</td><td class="c">${l.radius_m} m</td><td class="c">${l.aktif ? 'Aktif' : '<span class="badge off">Nonaktif</span>'}</td>
+  <td class="r"><button class="btn sm sec" onclick='editLokasi(${JSON.stringify(l).replace(/'/g, "&#39;")})'>Edit</button> <button class="btn sm bad" onclick="hapusLokasi(${l.id})">Hapus</button></td></tr>`).join('') || '<tr><td colspan="6" class="c muted">Belum ada lokasi</td></tr>'}</tbody></table></div></div>
+  <div class="card"><b>Aturan jam kerja & verifikasi</b>
+  <div class="row"><div><label>Jam masuk standar</label><input type="time" id="sJm" value="${esc(set.jam_masuk)}"></div><div><label>Jam pulang standar</label><input type="time" id="sJp" value="${esc(set.jam_pulang)}"></div>
+  <div><label>Jam dibayar per hari</label><input type="number" step="0.5" id="sStd" value="${esc(set.jam_bayar_per_hari)}"></div></div>
+  <div class="row"><div><label>Istirahat mulai</label><input type="time" id="sIb" value="${esc(set.istirahat_mulai)}"></div><div><label>Istirahat selesai</label><input type="time" id="sIe" value="${esc(set.istirahat_selesai)}"></div>
+  <div><label>Maks. akurasi GPS (m)</label><input type="number" id="sAk" value="${esc(set.maks_akurasi_m)}"></div>
+  <div><label>Ambang kecocokan wajah (0.4-0.6)</label><input type="number" step="0.01" id="sAmb" value="${esc(set.ambang_wajah)}"></div></div>
+  <button class="btn" style="margin-top:12px" id="sSave">Simpan aturan</button></div>`;
+  $('#sSave').onclick = async () => {
+    try {
+      const r = await A('pengaturan_simpan', { p: { jam_masuk: $('#sJm').value.slice(0, 5), jam_pulang: $('#sJp').value.slice(0, 5), jam_bayar_per_hari: $('#sStd').value, istirahat_mulai: $('#sIb').value.slice(0, 5), istirahat_selesai: $('#sIe').value.slice(0, 5), maks_akurasi_m: $('#sAk').value, ambang_wajah: $('#sAmb').value } });
+      toast(r.ok ? 'Aturan tersimpan' : r.pesan);
+    } catch (e) { fail(e); }
+  };
+}
+function editLokasi(l) {
+  l = l || { nama: '', lat: '', lng: '', radius_m: 100, aktif: true };
+  modal(`<h3>${l.id ? 'Edit' : 'Tambah'} lokasi</h3><label>Nama lokasi</label><input id="lNama" value="${esc(l.nama)}">
+  <button class="btn sm sec" style="margin-top:8px" id="lGps">Pakai lokasi saya sekarang</button>
+  <div class="row"><div><label>Latitude</label><input id="lLat" value="${esc(l.lat)}"></div><div><label>Longitude</label><input id="lLng" value="${esc(l.lng)}"></div></div>
+  <div class="row"><div><label>Radius (meter)</label><input id="lRad" type="number" value="${esc(l.radius_m)}"></div><div><label>Status</label><select id="lAktif"><option value="true" ${l.aktif ? 'selected' : ''}>Aktif</option><option value="false" ${l.aktif ? '' : 'selected'}>Nonaktif</option></select></div></div>
+  <p class="muted" style="font-size:12px">Buka halaman ini dari HP di titik absen, tekan "Pakai lokasi saya sekarang". Radius 50-150 m umumnya cukup.</p>
+  <div class="bar" style="margin-top:10px"><button class="btn sec right" onclick="closeModal()">Batal</button><button class="btn" id="lSave">Simpan</button></div>`, bg => {
+    $('#lGps', bg).onclick = async () => { try { toast('Mencari lokasi…'); const p = await getPos(20000); $('#lLat').value = p.latitude.toFixed(6); $('#lLng').value = p.longitude.toFixed(6); toast('Lokasi terbaca (akurasi ±' + Math.round(p.accuracy) + ' m)'); } catch (e) { toast(e.message); } };
+    $('#lSave', bg).onclick = async () => {
+      try {
+        const r = await A('lokasi_simpan', { p: { id: l.id || null, nama: $('#lNama').value, lat: Number($('#lLat').value), lng: Number($('#lLng').value), radius_m: Number($('#lRad').value), aktif: $('#lAktif').value === 'true' } });
+        if (!r.ok) return toast(r.pesan); closeModal(); viewPengaturan();
+      } catch (e) { fail(e); }
+    };
+  });
+}
+async function hapusLokasi(id) { if (!confirm('Hapus lokasi ini?')) return; try { await A('lokasi_hapus', { p_id: id }); viewPengaturan(); } catch (e) { fail(e); } }
+
+/* =============================== admin: akun =============================== */
+function viewAkun() {
+  $('#admBody').innerHTML = `<div class="card" style="max-width:420px"><b>Ganti password admin</b>
+  <label>Password baru (min. 8 karakter)</label><input type="password" id="pwA" autocomplete="new-password">
+  <label>Ulangi password baru</label><input type="password" id="pwB" autocomplete="new-password">
+  <button class="btn" style="margin-top:12px" id="pwSave">Simpan</button>
+  <p class="muted" style="font-size:12px">Data wajah adalah data biometrik. Hanya admin yang boleh memegang password ini.</p></div>`;
+  $('#pwSave').onclick = async () => {
+    if ($('#pwA').value !== $('#pwB').value) return toast('Password tidak sama');
+    try { const r = await A('admin_ganti_password', { p_baru: $('#pwA').value }); if (!r.ok) return toast(r.pesan); adm.wajibGanti = false; sessionStorage.setItem('adm_ganti', '0'); toast('Password diganti'); adminShow('karyawan'); } catch (e) { fail(e); }
+  };
+}
+
+/* =============================== start =============================== */
+initAbsen();
+if (adm.token) adminShow(adm.wajibGanti ? 'akun' : 'karyawan');
+</script>
+</body>
+</html>
